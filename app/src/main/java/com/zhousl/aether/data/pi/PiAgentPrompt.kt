@@ -36,7 +36,14 @@ internal fun buildPiAgentInstructions(
             "($workspaceDirectory) as PNG/JPG/WebP (convert PPM/BMP first, e.g. with Python/Pillow or ffmpeg) and embed it " +
             "in your reply with Markdown image syntax on its own line, e.g. ![short description]($workspaceDirectory/imagem.png). " +
             "Merely mentioning the filename in text does NOT display the image to the user. Remote http(s) images and " +
-            "data:image/...;base64 URIs you produced can also be embedded the same way."
+            "data:image/...;base64 URIs you produced can also be embedded the same way. " +
+            "DISPLAY (Alpine): to actually present an image or GUI app on screen, use `aether-show <image>` or " +
+            "`aether-show --run \"<gui command>\"` — it opens it on the virtual display :99 (Xvfb/Xvnc, no DRI3 needed), " +
+            "captures the screen and prints the Markdown embed line for your reply. `aether-shot <path.png>` captures the " +
+            "current :99 screen. There is no /dev/dri GPU render node on Android (that node is the display controller); " +
+            "for GPU rendering use the Turnip/KGSL path already configured (TU_DEBUG=startkgsl; OpenGL clients run through " +
+            "Zink with GALLIUM_DRIVER=zink), which works on the virtual display without DRI3. With --keep the app stays " +
+            "open and is visible live in Aether's Chrome/noVNC screen when that session is running."
     )
     if (agentModeEnabled) {
         append(

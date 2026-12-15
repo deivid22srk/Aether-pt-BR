@@ -710,14 +710,20 @@ class AlpineRuntime(
             // Marcado antes da instalação: a chamada aninhada (executeCommand
             // abaixo) retorna sem tentar reler o mutex (não reentrante).
             turnipInstallAttempted = true
-            if (!AlpineGpu.hostHasKgslDevice() || AlpineGpu.isTurnipInstalled(rootfsDir)) {
-                return@withLock
-            }
             runCatching {
+                if (AlpineGpu.hostHasKgslDevice() && !AlpineGpu.isTurnipInstalled(rootfsDir)) {
+                    executeCommand(
+                        command = AlpineGpu.installCommand(),
+                        workingDirectory = homeDirectory,
+                        awaitTimeoutMillis = 180_000L,
+                        onOutput = onOutput,
+                    )
+                }
+                // Scripts de display valem em qualquer GPU (Xvfb/Xvnc :99).
                 executeCommand(
-                    command = AlpineGpu.installCommand(),
+                    command = AlpineDisplay.scriptsCommand(),
                     workingDirectory = homeDirectory,
-                    awaitTimeoutMillis = 180_000L,
+                    awaitTimeoutMillis = 60_000L,
                     onOutput = onOutput,
                 )
             }
@@ -1560,7 +1566,11 @@ class AlpineRuntime(
             "node" to listOf("nodejs", "npm"),
             "git_search" to listOf("git", "ripgrep", "fd"),
             "ssh" to listOf("openssh-client"),
-            "gpu" to listOf("vulkan-loader", "vulkan-tools", "mesa", "mesa-vulkan-freedreno"),
+            "gpu" to listOf(
+                "vulkan-loader", "vulkan-tools", "mesa", "mesa-vulkan-freedreno",
+                // Display virtual para a IA apresentar imagens/janelas (ver AlpineDisplay).
+                "xvfb", "feh", "scrot", "imagemagick",
+            ),
             "chrome" to listOf(
                 "chromium",
                 "font-noto",
