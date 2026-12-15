@@ -39,5 +39,6 @@ fun defaultAppLanguage(locale: Locale): AppLanguage = when {
     locale.language.equals("zh", ignoreCase = true) -> AppLanguage.SimplifiedChinese
     locale.language.equals("fa", ignoreCase = true) -> AppLanguage.Persian
     locale.language.equals("ru", ignoreCase = true) -> AppLanguage.Russian
+    locale.language.equals("pt", ignoreCase = true) -> AppLanguage.PortugueseBrazilian
     else -> AppLanguage.English
 }

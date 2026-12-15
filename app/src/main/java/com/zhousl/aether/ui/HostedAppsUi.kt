@@ -35,10 +35,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import com.zhousl.aether.R
 import com.zhousl.aether.data.DocumentExports
 import com.zhousl.aether.data.HostedApp
 import com.zhousl.aether.data.HostedApps
@@ -140,7 +142,7 @@ fun HostedAppsOverlay(manager: HostedApps, selected: HostedApp, onClose: () -> U
             if (status.isNotBlank()) Text(status, Modifier.fillMaxWidth().padding(12.dp), style = MaterialTheme.typography.bodySmall)
             if (!webViewReady) return@Column
             if (!compatible) {
-                Text("This Android WebView lacks the required origin-checked app bridge. Update Android System WebView; no insecure JavaScript-interface fallback was enabled.", Modifier.padding(16.dp))
+                Text(stringResource(R.string.hosted_app_bridge_missing), Modifier.padding(16.dp))
                 return@Column
             }
             AndroidView(

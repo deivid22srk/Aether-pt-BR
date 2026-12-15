@@ -1133,4 +1133,34 @@
     <string name="settings_hosted_app_pin_requested">Shortcut request sent to launcher.</string>
     <string name="settings_hosted_app_pin_unavailable">Launcher pinning is unavailable on this device.</string>
     <string name="settings_hosted_app_removed">Hosted app uninstalled.</string>
+    <string name="language_portuguese_brazilian" translatable="false">Português (Brasil)</string>
+    <string name="settings_language_portuguese_brazilian_interface">Portuguese (Brazil) interface</string>
+    <string name="mdg_games_title">MDG Games Folder</string>
+    <string name="mdg_games_description">Aether needs access to /storage/emulated/0/Download/mdg-emu-games/ to list your games and artwork.</string>
+    <string name="mdg_permission_grant">Grant access</string>
+    <string name="mdg_permission_granted">Access granted</string>
+    <string name="mdg_permission_denied">Access denied. You can grant it any time from the button above.</string>
+    <string name="mdg_folder_missing">Folder not found: %1$s. Create mdg-emu-games inside Download and copy your games there.</string>
+    <string name="mdg_folder_path" translatable="false">/storage/emulated/0/Download/mdg-emu-games/</string>
+    <string name="mdg_open_settings">Open app in Settings</string>
+    <string name="mdg_loading">Loading files…</string>
+    <string name="mdg_empty_folder">This folder is empty.</string>
+    <string name="mdg_no_images">No images found in this folder.</string>
+    <string name="aether_image_error">Image unavailable</string>
+    <string name="aether_image_loading">Loading image…</string>
+    <string name="alpine_files_title">Alpine Files</string>
+    <string name="file_manager_sort_by">Sort by %1$s</string>
+    <string name="file_manager_search_folder">Search this folder</string>
+    <string name="file_manager_import_files">Import files</string>
+    <string name="file_manager_import_folder">Import folder</string>
+    <string name="file_manager_open_another_app">Open with another app</string>
+    <string name="file_manager_download">Download</string>
+    <string name="file_manager_delete_named">Delete %1$s?</string>
+    <string name="file_manager_delete_folder_body">The folder and all of its contents will be permanently deleted.</string>
+    <string name="file_manager_delete_item_body">This item will be permanently deleted.</string>
+    <string name="file_manager_operation_failed">File operation failed</string>
+    <string name="file_manager_no_matches">No matching files</string>
+    <string name="common_ok">OK</string>
+    <string name="file_preview_unavailable">Preview unavailable for this format.</string>
+    <string name="hosted_app_bridge_missing">This Android WebView lacks the required origin-checked app bridge. Update Android System WebView; no insecure JavaScript-interface fallback was enabled.</string>
 </resources>

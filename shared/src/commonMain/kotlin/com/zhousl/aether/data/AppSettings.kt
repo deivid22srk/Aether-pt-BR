@@ -96,6 +96,10 @@ enum class AppLanguage(
     Russian(
         storageValue = "ru",
         languageTag = "ru",
+    ),
+    PortugueseBrazilian(
+        storageValue = "pt-BR",
+        languageTag = "pt-BR",
     );
 
     companion object {
@@ -290,6 +294,7 @@ fun appLanguageForTag(languageTag: String): AppLanguage = when {
     languageTag.startsWith("zh", ignoreCase = true) -> AppLanguage.SimplifiedChinese
     languageTag.startsWith("fa", ignoreCase = true) -> AppLanguage.Persian
     languageTag.startsWith("ru", ignoreCase = true) -> AppLanguage.Russian
+    languageTag.startsWith("pt", ignoreCase = true) -> AppLanguage.PortugueseBrazilian
     else -> AppLanguage.English
 }
 

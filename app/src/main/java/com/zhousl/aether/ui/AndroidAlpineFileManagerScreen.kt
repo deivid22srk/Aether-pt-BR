@@ -76,8 +76,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.Dialog
 import androidx.documentfile.provider.DocumentFile
+import com.zhousl.aether.R
 import com.zhousl.aether.runtime.AndroidAlpineFileEntry
 import com.zhousl.aether.runtime.AndroidAlpineFileManagerRuntime
 import com.zhousl.aether.ui.theme.AetherOnSurface
@@ -288,7 +290,7 @@ internal fun AndroidAlpineFileManagerScreen(
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back")
                     }
                     Column(Modifier.weight(1f)) {
-                        Text("Alpine Files", style = MaterialTheme.typography.titleMedium, color = AetherOnSurface)
+                        Text(stringResource(R.string.alpine_files_title), style = MaterialTheme.typography.titleMedium, color = AetherOnSurface)
                         Text(path, style = MaterialTheme.typography.labelSmall, color = AetherOnSurfaceVariant, maxLines = 1)
                     }
                     IconButton(
@@ -313,13 +315,13 @@ internal fun AndroidAlpineFileManagerScreen(
                         }
                         DropdownMenu(expanded = optionsExpanded, onDismissRequest = { optionsExpanded = false }) {
                             DropdownMenuItem(
-                                text = { Text(if (grid) "List view" else "Grid view") },
+                                text = { Text(stringResource(if (grid) R.string.file_manager_view_list else R.string.file_manager_view_grid)) },
                                 onClick = { grid = !grid; optionsExpanded = false },
                                 leadingIcon = { Icon(if (grid) Icons.Rounded.ViewList else Icons.Rounded.GridView, null) },
                             )
                             AndroidFileSort.entries.forEach { option ->
                                 DropdownMenuItem(
-                                    text = { Text("Sort by ${option.name.lowercase()}") },
+                                    text = { Text(stringResource(R.string.file_manager_sort_by, option.name.lowercase())) },
                                     onClick = { sort = option; optionsExpanded = false },
                                     leadingIcon = { Icon(Icons.Rounded.Sort, null) },
                                 )
@@ -332,7 +334,7 @@ internal fun AndroidAlpineFileManagerScreen(
                         value = query,
                         onValueChange = { query = it },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                        placeholder = { Text("Search this folder") },
+                        placeholder = { Text(stringResource(R.string.file_manager_search_folder)) },
                         singleLine = true,
                     )
                 }
@@ -345,22 +347,22 @@ internal fun AndroidAlpineFileManagerScreen(
                 }
                 DropdownMenu(expanded = createExpanded, onDismissRequest = { createExpanded = false }) {
                     DropdownMenuItem(
-                        text = { Text("New file") },
+                        text = { Text(stringResource(R.string.file_manager_create_file)) },
                         onClick = { draftName = ""; dialog = AndroidFileDialog.NewFile; createExpanded = false },
                         leadingIcon = { Icon(Icons.Rounded.Description, null) },
                     )
                     DropdownMenuItem(
-                        text = { Text("New folder") },
+                        text = { Text(stringResource(R.string.file_manager_create_folder)) },
                         onClick = { draftName = ""; dialog = AndroidFileDialog.NewFolder; createExpanded = false },
                         leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, null) },
                     )
                     DropdownMenuItem(
-                        text = { Text("Import files") },
+                        text = { Text(stringResource(R.string.file_manager_import_files)) },
                         onClick = { createExpanded = false; fileImportLauncher.launch(arrayOf("*/*")) },
                         leadingIcon = { Icon(Icons.Rounded.FileUpload, null) },
                     )
                     DropdownMenuItem(
-                        text = { Text("Import folder") },
+                        text = { Text(stringResource(R.string.file_manager_import_folder)) },
                         onClick = { createExpanded = false; folderImportLauncher.launch(null) },
                         leadingIcon = { Icon(Icons.Rounded.DriveFolderUpload, null) },
                     )
@@ -374,7 +376,7 @@ internal fun AndroidAlpineFileManagerScreen(
         ) {
             when {
                 loading && entries.isEmpty() -> CircularProgressIndicator(modifier = Modifier.size(28.dp))
-                visibleEntries.isEmpty() -> Text(if (query.isBlank()) "This folder is empty" else "No matching files", color = AetherOnSurfaceVariant)
+                visibleEntries.isEmpty() -> Text(stringResource(if (query.isBlank()) R.string.file_manager_empty else R.string.file_manager_no_matches), color = AetherOnSurfaceVariant)
                 grid -> LazyVerticalGrid(
                     columns = GridCells.Adaptive(140.dp),
                     modifier = Modifier.fillMaxSize().padding(8.dp),
@@ -400,13 +402,13 @@ internal fun AndroidAlpineFileManagerScreen(
                 Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                     Text(entry.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(16.dp))
                     DropdownMenuItem(
-                        text = { Text("Open") },
+                        text = { Text(stringResource(R.string.file_manager_open)) },
                         onClick = { open(entry) },
                         leadingIcon = { Icon(if (entry.isDirectory) Icons.Rounded.Folder else Icons.Rounded.Description, null) },
                     )
                     if (!entry.isDirectory) {
                         DropdownMenuItem(
-                            text = { Text("Open with another app") },
+                            text = { Text(stringResource(R.string.file_manager_open_another_app)) },
                             onClick = {
                                 selected = null
                                 scope.launch {
@@ -433,13 +435,13 @@ internal fun AndroidAlpineFileManagerScreen(
                         )
                     }
                     DropdownMenuItem(
-                        text = { Text("Rename") },
+                        text = { Text(stringResource(R.string.file_manager_rename)) },
                         onClick = { draftName = entry.name; dialog = AndroidFileDialog.Rename },
                         leadingIcon = { Icon(Icons.Rounded.Edit, null) },
                     )
                     if (!entry.isDirectory) {
                         DropdownMenuItem(
-                            text = { Text("Download") },
+                            text = { Text(stringResource(R.string.file_manager_download)) },
                             onClick = {
                                 pendingDownload = entry
                                 selected = null
@@ -449,7 +451,7 @@ internal fun AndroidAlpineFileManagerScreen(
                         )
                     }
                     DropdownMenuItem(
-                        text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                        text = { Text(stringResource(R.string.file_manager_delete), color = MaterialTheme.colorScheme.error) },
                         onClick = { dialog = AndroidFileDialog.Delete },
                         leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = MaterialTheme.colorScheme.error) },
                     )
@@ -463,18 +465,18 @@ internal fun AndroidAlpineFileManagerScreen(
             onDismissRequest = { dialog = AndroidFileDialog.None; selected = null },
             title = {
                 Text(when (dialog) {
-                    AndroidFileDialog.NewFile -> "New file"
-                    AndroidFileDialog.NewFolder -> "New folder"
-                    AndroidFileDialog.Rename -> "Rename"
-                    AndroidFileDialog.Delete -> "Delete ${selected?.name.orEmpty()}?"
+                    AndroidFileDialog.NewFile -> stringResource(R.string.file_manager_create_file)
+                    AndroidFileDialog.NewFolder -> stringResource(R.string.file_manager_create_folder)
+                    AndroidFileDialog.Rename -> stringResource(R.string.file_manager_rename)
+                    AndroidFileDialog.Delete -> stringResource(R.string.file_manager_delete_named, selected?.name.orEmpty())
                     AndroidFileDialog.None -> ""
                 })
             },
             text = {
                 if (dialog == AndroidFileDialog.Delete) {
-                    Text(if (selected?.isDirectory == true) "The folder and all of its contents will be permanently deleted." else "This item will be permanently deleted.")
+                    Text(stringResource(if (selected?.isDirectory == true) R.string.file_manager_delete_folder_body else R.string.file_manager_delete_item_body))
                 } else {
-                    OutlinedTextField(value = draftName, onValueChange = { draftName = it }, label = { Text("Name") }, singleLine = true)
+                    OutlinedTextField(value = draftName, onValueChange = { draftName = it }, label = { Text(stringResource(R.string.file_manager_new_name)) }, singleLine = true)
                 }
             },
             confirmButton = {
@@ -510,18 +512,18 @@ internal fun AndroidAlpineFileManagerScreen(
                             refresh()
                         }
                     },
-                ) { Text(if (dialog == AndroidFileDialog.Delete) "Delete" else "Confirm") }
+                ) { Text(stringResource(if (dialog == AndroidFileDialog.Delete) R.string.file_manager_delete else R.string.common_confirm)) }
             },
-            dismissButton = { TextButton(onClick = { dialog = AndroidFileDialog.None; selected = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { dialog = AndroidFileDialog.None; selected = null }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
 
     error?.let { message ->
         AlertDialog(
             onDismissRequest = { error = null },
-            title = { Text("File operation failed") },
+            title = { Text(stringResource(R.string.file_manager_operation_failed)) },
             text = { Text(message) },
-            confirmButton = { TextButton(onClick = { error = null }) { Text("OK") } },
+            confirmButton = { TextButton(onClick = { error = null }) { Text(stringResource(R.string.common_ok)) } },
         )
     }
 }

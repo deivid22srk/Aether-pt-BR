@@ -361,6 +361,7 @@ private fun settingsLanguageDisplayName(language: AppLanguage): String = when (l
     AppLanguage.SimplifiedChinese -> stringResource(R.string.language_simplified_chinese)
     AppLanguage.Persian -> stringResource(R.string.language_persian)
     AppLanguage.Russian -> stringResource(R.string.language_russian)
+    AppLanguage.PortugueseBrazilian -> stringResource(R.string.language_portuguese_brazilian)
 }
 
 @Composable
@@ -369,6 +370,7 @@ private fun settingsLanguageSubtitle(language: AppLanguage): String = when (lang
     AppLanguage.SimplifiedChinese -> stringResource(R.string.settings_language_simplified_chinese_interface)
     AppLanguage.Persian -> stringResource(R.string.settings_language_persian_interface)
     AppLanguage.Russian -> stringResource(R.string.settings_language_russian_interface)
+    AppLanguage.PortugueseBrazilian -> stringResource(R.string.settings_language_portuguese_brazilian_interface)
 }
 
 @Composable

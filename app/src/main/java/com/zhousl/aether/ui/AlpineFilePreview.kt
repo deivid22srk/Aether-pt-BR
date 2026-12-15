@@ -34,7 +34,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.FileProvider
+import com.zhousl.aether.R
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -90,15 +92,15 @@ internal fun AlpineFilePreviewScreen(preview: AlpineFilePreview, onBack: () -> U
                 AlpinePreviewKind.Image -> AlpineImagePreview(preview.file)
                 AlpinePreviewKind.Media -> AlpineMediaPreview(preview.file)
                 else -> Column(Modifier.padding(24.dp)) {
-                    Text("Preview unavailable for this format.")
-                    TextButton(onClick = ::openExternally) { Text("Open with another app") }
+                    Text(stringResource(R.string.file_preview_unavailable))
+                    TextButton(onClick = ::openExternally) { Text(stringResource(R.string.file_manager_open_another_app)) }
                 }
             }
         }
     }
     openError?.let { message ->
         AlertDialog(onDismissRequest = { openError = null }, text = { Text(message) },
-            confirmButton = { TextButton(onClick = { openError = null }) { Text("OK") } })
+            confirmButton = { TextButton(onClick = { openError = null }) { Text(stringResource(R.string.common_ok)) } })
     }
 }
 
