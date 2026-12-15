@@ -121,6 +121,61 @@ This project is being developed sporadically by a 15yo student during their spar
 
 ---
 
+## 🇧🇷 Adaptações (pt-BR)
+
+Este fork (`deivid22srk/Aether-pt-BR`, branch `pt-br-adaptacao`) adapta o
+[Aether](https://github.com/Zhou-Shilin/Aether) para português brasileiro:
+
+1. **Tradução pt-BR** (`feat: traduz interface para pt-BR`)
+   - Novo `shared/src/commonMain/composeResources/values-pt-rBR/strings.xml`
+     com todas as 1.142 strings da interface (mesmas chaves do arquivo em inglês;
+     placeholders `%1$s`/`%1$d` preservados), mais `values-pt-rBR/phone_use_overlay.xml`
+     no módulo do app.
+   - Novo idioma selecionável em **Configurações → Geral → Idioma**
+     (`AppLanguage.PortugueseBrazilian`, tag `pt-BR`), com detecção automática
+     quando o idioma do sistema é português e entrada em `locales_config.xml`.
+   - Textos que estavam hardcoded no gerenciador de arquivos Alpine, na
+     pré-visualização e no aviso do WebView foram movidos para `@string/...`.
+
+2. **Permissão de armazenamento e acesso a pastas** (`feat: adiciona permissão de armazenamento e acesso a pastas`)
+   - Manifesto declara `READ/WRITE_EXTERNAL_STORAGE` (`maxSdkVersion=32`),
+     `READ_MEDIA_IMAGES/VIDEO/AUDIO` (Android 13+) e `MANAGE_EXTERNAL_STORAGE`.
+   - `MdgGamesStorage` resolve a pasta `/storage/emulated/0/Download/mdg-emu-games/`,
+     verifica `exists()`/`canRead()`, trata `SecurityException`/`FileNotFoundException`
+     e abre `ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION` no Android 11+;
+     no Android ≤10 usa as permissões legadas em tempo de execução.
+   - Tela **Configurações → Pasta de jogos MDG** (`MdgGamesActivity`) explica em
+     pt-BR por que o acesso é necessário, mostra o estado concedido/negado e
+     lista os arquivos da pasta, avisando claramente quando ela não existe.
+   - **Teste manual:** instalar o APK, abrir Configurações → Pasta de jogos MDG,
+     tocar em “Conceder acesso”, ativar “Todos os arquivos” e voltar — os arquivos
+     de `/storage/emulated/0/Download/mdg-emu-games/` devem ser listados.
+
+3. **Imagens na interface** (`feat: exibe imagens na interface`)
+   - Dependência Coil 3 (`coil-compose` + `coil-network-okhttp`) no módulo do app
+     (o módulo `shared` já usava Coil 3.5).
+   - Componente reutilizável `AetherImage`: aceita `File`, `Uri`, URL remota,
+     caminho local, `ByteArray` e Base64 (pura ou `data:image/...;base64,...`),
+     com cache em memória/disco do Coil e estados de carregamento/erro/placeholder.
+   - A tela da pasta MDG exibe miniaturas das imagens encontradas; o Markdown de
+     respostas da IA já renderizava imagens (`MarkdownRenderer`) e continua assim.
+
+4. **CI do APK** (`ci: adiciona workflow de build do APK`)
+   - `.github/workflows/build-apk.yml`: manual (`workflow_dispatch`) e em push
+     para `main`/`pt-br-adaptacao`; JDK 17, Android SDK, cache Gradle/Node,
+     `./gradlew :app:assembleDebug` e upload do APK como artefato.
+
+### Limitações conhecidas
+
+- O `targetSdk` permanece 28 de propósito (execução do Alpine via ELF em
+  armazenamento privado); por isso a concessão de “Todos os arquivos” depende
+  do comportamento do dispositivo. Na Play Store, `MANAGE_EXTERNAL_STORAGE`
+  exige justificativa própria e pode ser negado.
+- Extensões de terceiros (pacotes zip instalados pelo usuário) mantêm o idioma
+  original; strings internas de prompts do agente não foram traduzidas.
+
+---
+
 ## 📄 License
 
 This project is licensed under the **GPL-3.0 License**.
