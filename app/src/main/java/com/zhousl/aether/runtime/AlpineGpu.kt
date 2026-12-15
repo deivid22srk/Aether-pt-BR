@@ -52,7 +52,10 @@ object AlpineGpu {
      */
     fun installCommand(): String = """
         mkdir -p /opt/aether-turnip /usr/local/bin /etc/profile.d
-        apk add --no-cache --no-chown vulkan-loader vulkan-tools mesa-vulkan-freedreno >/dev/null 2>&1 || true
+        # Sem `apk add` aqui: esta instalação roda dentro de executeCommand e
+        # disputaria o lock do banco do apk com a configuração/perfis do Alpine
+        # ("Unable to lock database"). Os pacotes vulkan-loader/vulkan-tools/
+        # mesa-vulkan-freedreno vêm pelo perfil "gpu" (serializado por mutex).
         TARBALL=/tmp/aether-turnip.tar.gz
         GDOWN=0
         if [ ! -f "${'$'}TARBALL" ]; then

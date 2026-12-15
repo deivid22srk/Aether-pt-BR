@@ -26,6 +26,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -106,6 +107,7 @@ class AlpineRuntime(
     private val runs = ConcurrentHashMap<String, AlpineRun>()
     private val nextRunId = AtomicInteger(1)
     private val packageInstallMutex = Mutex()
+    private val turnipInstallMutex = Mutex()
     private val apkRepositoryMutex = Mutex()
     @Volatile
     private var startupNetworkEnvironment: ApkNetworkEnvironment? = null
@@ -702,15 +704,22 @@ class AlpineRuntime(
     private suspend fun ensureTurnipOverlay(onOutput: ((String) -> Unit)?) {
         ensureGpuHelperAsset()
         if (turnipInstallAttempted) return
-        turnipInstallAttempted = true
-        if (!AlpineGpu.hostHasKgslDevice() || AlpineGpu.isTurnipInstalled(rootfsDir)) return
-        runCatching {
-            executeCommand(
-                command = AlpineGpu.installCommand(),
-                workingDirectory = homeDirectory,
-                awaitTimeoutMillis = 180_000L,
-                onOutput = onOutput,
-            )
+        turnipInstallMutex.withLock {
+            if (turnipInstallAttempted) return@withLock
+            // Marcado antes da instalação: a chamada aninhada (executeCommand
+            // abaixo) retorna sem tentar reler o mutex (não reentrante).
+            turnipInstallAttempted = true
+            if (!AlpineGpu.hostHasKgslDevice() || AlpineGpu.isTurnipInstalled(rootfsDir)) {
+                return@withLock
+            }
+            runCatching {
+                executeCommand(
+                    command = AlpineGpu.installCommand(),
+                    workingDirectory = homeDirectory,
+                    awaitTimeoutMillis = 180_000L,
+                    onOutput = onOutput,
+                )
+            }
         }
     }
 
