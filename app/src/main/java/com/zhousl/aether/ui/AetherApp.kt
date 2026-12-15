@@ -1029,6 +1029,9 @@ private fun AetherAppContent(
                             }
                         },
                         onCompleteFollowUp = viewModel::completeFollowUpOnboarding,
+                        onExportLogs = {
+                            logExportLauncher.launch("aether-logs.txt")
+                        },
                     )
 
                     AppScreen.Chat -> AetherExtensionComponentHost(

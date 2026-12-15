@@ -64,6 +64,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -204,6 +205,7 @@ fun OnboardingScreen(
     onRetryAlpineSetup: () -> Unit,
     onRefreshAlpineSetup: () -> Unit,
     onCompleteFollowUp: () -> Unit,
+    onExportLogs: () -> Unit = {},
 ) {
 
     var currentStep by rememberSaveable(initialStep, replayMode) {
@@ -303,6 +305,7 @@ fun OnboardingScreen(
                 onInitialize = onInitializeAlpineRuntime,
                 onRetry = onRetryAlpineSetup,
                 onRefresh = onRefreshAlpineSetup,
+                onExportLogs = onExportLogs,
                 onContinue = {
                     if (setupPreviewMode) {
                         onClose()
@@ -855,6 +858,7 @@ private fun AlpineRuntimeStep(
     onRetry: () -> Unit,
     onRefresh: () -> Unit,
     onContinue: () -> Unit,
+    onExportLogs: () -> Unit = {},
 ) {
     LaunchedEffect(Unit) {
         onRefresh()
@@ -895,7 +899,7 @@ private fun AlpineRuntimeStep(
                 piCoreSetupState.output.isNotBlank() ||
                 setupState.isReady && (required || piCoreSetupState.phase != PiCoreSetupPhase.Idle)
             ) {
-                PiCoreSetupProgress(piCoreSetupState)
+                PiCoreSetupProgress(piCoreSetupState, onExportLogs = onExportLogs)
             }
             when (setupState.issue) {
                 LocalRuntimeIssue.Ready -> if (!required || piCoreSetupState.isReady) {
@@ -1001,8 +1005,24 @@ private fun AlpineRuntimeStep(
 @Composable
 private fun PiCoreSetupProgress(
     setupState: PiCoreSetupState,
+    onExportLogs: () -> Unit = {},
 ) {
     var showDetails by rememberSaveable { mutableStateOf(false) }
+    // Mantém a última velocidade medida: o estado zera a taxa ao falhar/concluir,
+    // mas a tela deve continuar mostrando a velocidade do download/instalação.
+    var lastRate by remember { mutableLongStateOf(0L) }
+    var lastActivity by remember { mutableStateOf(PiCoreSetupActivity.None) }
+    LaunchedEffect(setupState.bytesPerSecond, setupState.activity) {
+        if (setupState.bytesPerSecond > 0L) {
+            lastRate = setupState.bytesPerSecond
+            if (setupState.activity != PiCoreSetupActivity.None) {
+                lastActivity = setupState.activity
+            }
+        }
+    }
+    val displayRate = if (setupState.bytesPerSecond > 0L) setupState.bytesPerSecond else lastRate
+    val displayActivity =
+        if (setupState.activity != PiCoreSetupActivity.None) setupState.activity else lastActivity
     val stepCount = 5
     val currentStep = if (setupState.phase == PiCoreSetupPhase.Failed) {
         setupState.failedAtPhase.step
@@ -1072,13 +1092,21 @@ private fun PiCoreSetupProgress(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                setupRateText(setupState)?.let { rate ->
+                setupRateText(displayRate, displayActivity)?.let { rate ->
                     Text(
                         text = rate,
                         style = MaterialTheme.typography.labelSmall,
                         color = TourTextSecondary,
                     )
                 }
+                Text(
+                    text = stringResource(R.string.settings_export_logs),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = TourTextSecondary,
+                    modifier = Modifier
+                        .clickable { onExportLogs() }
+                        .padding(vertical = 4.dp),
+                )
                 Text(
                     text = stringResource(R.string.onboarding_pi_setup_details),
                     style = MaterialTheme.typography.labelSmall,
@@ -1188,15 +1216,15 @@ private fun SetupDetailsDialog(
     }
 }
 
-private fun setupRateText(setupState: PiCoreSetupState): String? {
-    if (setupState.bytesPerSecond <= 0L) return null
+private fun setupRateText(bytesPerSecondValue: Long, activity: PiCoreSetupActivity): String? {
+    if (bytesPerSecondValue <= 0L) return null
     if (
-        setupState.activity != PiCoreSetupActivity.Extracting &&
-        setupState.activity != PiCoreSetupActivity.Downloading
+        activity != PiCoreSetupActivity.Extracting &&
+        activity != PiCoreSetupActivity.Downloading
     ) {
         return null
     }
-    val bytesPerSecond = setupState.bytesPerSecond.toDouble()
+    val bytesPerSecond = bytesPerSecondValue.toDouble()
     return when {
         bytesPerSecond >= 1024.0 * 1024.0 ->
             String.format(Locale.US, "%.1f MB/s", bytesPerSecond / (1024.0 * 1024.0))
