@@ -192,6 +192,41 @@ internal data class MarkdownCodeFenceHeader(
     val attributes: Map<String, String>,
 )
 
+/**
+ * Fallback determinístico para respostas da IA que apenas *mencionam* um arquivo
+ * de imagem criado (ex.: "Arquivo: imagem.png") sem embuti-lo em Markdown.
+ * Nesses casos o embed `![arquivo](arquivo)` é anexado ao final, para a imagem
+ * aparecer de verdade na conversa. Se o arquivo já estiver embutido em algum
+ * lugar do texto, nada é alterado.
+ */
+private val MentionedImageFileRegex =
+    Regex("""(?im)^\s*(?:[-*•]\s*)?(?:\*\*)?(?:Arquivo|File)\s*:\s*(?:\*\*)?\s*(\S+\.(?:png|jpe?g|webp|gif))\s*$""")
+
+internal fun embedMentionedImageFiles(markdown: String): String {
+    val mentioned = MentionedImageFileRegex.findAll(markdown)
+        .map { match -> match.groupValues[1].trim().trim('`', '"', '\'') }
+        .distinct()
+        .filter { name ->
+            name.isNotBlank() &&
+                !markdown.contains("]($name)") &&
+                !markdown.contains("](/workspace/$name)") &&
+                !markdown.contains("](~/$name)")
+        }
+        .toList()
+    if (mentioned.isEmpty()) return markdown
+    return buildString {
+        append(markdown)
+        if (!markdown.endsWith("\n")) append("\n")
+        mentioned.forEach { name ->
+            append("\n![")
+            append(name)
+            append("](")
+            append(name)
+            append(")\n")
+        }
+    }
+}
+
 @Composable
 fun MarkdownContent(
     markdown: String,
@@ -217,7 +252,7 @@ private fun MarkdownContentBody(
     onLinkClick: (String) -> Unit,
     fadeSpan: MarkdownFadeSpan?,
 ) {
-    val normalizedMarkdown = remember(markdown) { markdown.replace("\r\n", "\n") }
+    val normalizedMarkdown = remember(markdown) { embedMentionedImageFiles(markdown.replace("\r\n", "\n")) }
     val blocks = remember(normalizedMarkdown) { parseMarkdown(normalizedMarkdown) }
 
     SelectionContainer {

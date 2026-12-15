@@ -28,6 +28,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import com.zhousl.aether.storage.MdgGamesStorage
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -760,6 +761,23 @@ class AlpineRuntime(
         )
     }
 
+    /**
+     * Monta o armazenamento compartilhado do Android dentro do Alpine
+     * (`/storage/emulated/0`, também em `/sdcard`) quando o usuário concedeu
+     * acesso a todos os arquivos. Sem isso o proot é isolado e a IA enxerga
+     * apenas o rootfs — `ls /storage/emulated/0` falha mesmo com a permissão
+     * concedida no app. Ver MdgGamesStorage.
+     */
+    private fun storageBindArgs(): List<String> {
+        if (!MdgGamesStorage.hasAllFilesAccess(appContext)) return emptyList()
+        File(rootfsDir, "storage/emulated/0").mkdirs()
+        File(rootfsDir, "sdcard").mkdirs()
+        return listOf(
+            "-b", "/storage/emulated/0:/storage/emulated/0",
+            "-b", "/storage/emulated/0:/sdcard",
+        )
+    }
+
     private fun streamProcessOutput(
         stream: InputStream,
         sink: StringBuilder,
@@ -813,7 +831,7 @@ class AlpineRuntime(
             "/proc",
             "-b",
             "/sys",
-        ) + gpuBindArgs() + listOf(
+        ) + gpuBindArgs() + storageBindArgs() + listOf(
             "-w",
             workingDirectory,
             "/bin/sh",
@@ -851,7 +869,7 @@ class AlpineRuntime(
             "/proc",
             "-b",
             "/sys",
-        ) + gpuBindArgs() + listOf(
+        ) + gpuBindArgs() + storageBindArgs() + listOf(
             "-w",
             homeDirectory,
             "/bin/sh",

@@ -27,7 +27,16 @@ internal fun buildPiAgentInstructions(
             "User-uploaded files are placed under uploads/; use read on the provided path when image or file contents are needed. " +
             "Aether-owned configuration, Skill, runtime, Extension, Phone Use, scheduled-task, and developer operations are exposed only through available aether_* tools. " +
             "Never modify LLM provider credentials or model configuration through self-management tools. " +
-            "Only claim device actions or command results that were actually observed."
+            "Only claim device actions or command results that were actually observed. " +
+            "Android shared storage is mounted inside the runtime at /storage/emulated/0 (also linked at /sdcard) " +
+            "when the user granted all-files access in Aether (Settings - MDG Games folder); the MDG games folder is " +
+            "/storage/emulated/0/Download/mdg-emu-games/. List it directly with ls/read instead of saying it is unreachable; " +
+            "only if /storage/emulated/0 really does not exist, ask the user to grant access there first. " +
+            "IMAGES: when you create or generate an image the user should see, save it INSIDE the workspace directory " +
+            "($workspaceDirectory) as PNG/JPG/WebP (convert PPM/BMP first, e.g. with Python/Pillow or ffmpeg) and embed it " +
+            "in your reply with Markdown image syntax on its own line, e.g. ![short description]($workspaceDirectory/imagem.png). " +
+            "Merely mentioning the filename in text does NOT display the image to the user. Remote http(s) images and " +
+            "data:image/...;base64 URIs you produced can also be embedded the same way."
     )
     if (agentModeEnabled) {
         append(
