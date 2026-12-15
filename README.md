@@ -177,10 +177,18 @@ Este fork (`deivid22srk/Aether-pt-BR`, branch `pt-br-adaptacao`) adapta o
 5. **CI do APK** (`ci: adiciona workflow de build do APK`)
    - `.github/workflows/build-apk.yml`: manual (`workflow_dispatch`) e em push
      para `main`/`pt-br-adaptacao`; JDK 17, Android SDK, cache Gradle/Node,
-     `./gradlew :app:assembleDebug` e upload do APK como artefato.
+     `./gradlew :app:assembleDebug :app:assembleRelease` (release com assinatura
+     fixa pt-BR) e upload dos APKs como artefato.
 
 ### Limitações conhecidas
 
+- **Assinatura fixa do release:** o APK `release` é assinado com a chave em
+  `signing/aether-ptbr.jks` (alias `aether`, senhas padrão no `app/build.gradle.kts`
+  e sobrescrevíveis pelas variáveis `RELEASE_KEYSTORE_*`). Isso permite instalar
+  atualizações por cima sem desinstalar. Atenção: como este repositório é público,
+  a chave e a senha também são públicas — qualquer pessoa consegue assinar com a
+  mesma identidade. Guarde um backup da chave; para restringir, remova-a do repo
+  e passe a fornecê-la apenas via secrets do GitHub Actions.
 - O `targetSdk` permanece 28 de propósito (execução do Alpine via ELF em
   armazenamento privado); por isso a concessão de “Todos os arquivos” depende
   do comportamento do dispositivo. Na Play Store, `MANAGE_EXTERNAL_STORAGE`

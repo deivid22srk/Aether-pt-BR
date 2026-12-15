@@ -60,9 +60,14 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew :app:assembleDebug --stacktrace
 
-      - name: Upload Debug APK
+      - name: Build Release APK (assinatura fixa pt-BR)
+        run: ./gradlew :app:assembleRelease --stacktrace
+
+      - name: Upload APKs
         uses: actions/upload-artifact@v7
         with:
-          name: Aether-pt-BR-debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: Aether-pt-BR-apks
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/release/*.apk
           retention-days: 30

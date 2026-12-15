@@ -34,6 +34,17 @@ val posthogCliHost = localOrEnv(
 val posthogProjectId = localOrEnv("posthog.projectId", "POSTHOG_PROJECT_ID")
 val posthogCliApiKey = localOrEnv("posthog.cliApiKey", "POSTHOG_CLI_API_KEY")
 val posthogExecutable = localOrEnv("posthog.executable", "POSTHOG_EXECUTABLE")
+// Assinatura fixa do fork pt-BR (keystore versionado em signing/). Variáveis
+// RELEASE_* têm prioridade; sem elas valem os padrões abaixo (mesma chave em
+// toda máquina/CI, para permitir atualizar o APK sem desinstalar).
+val ptbrKeystoreFile = localOrEnv(
+    "release.storeFile",
+    "RELEASE_KEYSTORE_FILE",
+    rootProject.file("signing/aether-ptbr.jks").absolutePath,
+)
+val ptbrStorePassword = localOrEnv("release.storePassword", "RELEASE_KEYSTORE_PASSWORD", "AetherPtBr2026!")
+val ptbrKeyAlias = localOrEnv("release.keyAlias", "RELEASE_KEY_ALIAS", "aether")
+val ptbrKeyPassword = localOrEnv("release.keyPassword", "RELEASE_KEY_PASSWORD", "AetherPtBr2026!")
 val nightlyKeystoreFile = localOrEnv("nightly.storeFile", "NIGHTLY_KEYSTORE_FILE")
 val nightlyKeystorePassword = localOrEnv("nightly.storePassword", "NIGHTLY_KEYSTORE_PASSWORD")
 val nightlyKeyAlias = localOrEnv("nightly.keyAlias", "NIGHTLY_KEY_ALIAS")
@@ -135,6 +146,12 @@ android {
     }
 
     signingConfigs {
+        create("ptbrRelease") {
+            storeFile = file(ptbrKeystoreFile)
+            storePassword = ptbrStorePassword
+            keyAlias = ptbrKeyAlias
+            keyPassword = ptbrKeyPassword
+        }
         create("nightly") {
             if (
                 nightlyKeystoreFile.isNotBlank() &&
@@ -170,6 +187,7 @@ android {
         }
 
         release {
+            signingConfig = signingConfigs.getByName("ptbrRelease")
             isMinifyEnabled = true
             isShrinkResources = true
             manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
