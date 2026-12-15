@@ -1,5 +1,6 @@
 import java.util.Properties
 import groovy.json.JsonOutput
+import com.android.build.gradle.tasks.ExternalNativeBuildTask
 import com.posthog.android.PostHogCliExecTask
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.tasks.OutputDirectory
@@ -221,6 +222,15 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // Helper nativo (bionic) que usa o driver Vulkan do sistema — ver
+    // src/main/cpp/gpu_helper.cpp e runtime/AlpineGpu.kt.
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+
     buildFeatures {
         buildConfig = true
         compose = true
@@ -394,6 +404,18 @@ val copyPiBridgeAsset = tasks.register<SyncGeneratedSourceDirectory>("copyPiBrid
     includeEmptyDirs = false
 }
 
+val copyGpuHelper = tasks.register<SyncGeneratedSourceDirectory>("copyGpuHelper") {
+    dependsOn(tasks.withType<ExternalNativeBuildTask>())
+    outputDirectory.set(layout.buildDirectory.dir("generated/assets/gpuHelper"))
+    from(layout.buildDirectory.asFileTree.matching {
+        include("**/aether-gpu-helper")
+    }) {
+        into("gpu-helper")
+    }
+    includeEmptyDirs = false
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+}
+
 val copyPreinstalledExtensions = tasks.register<SyncGeneratedSourceDirectory>("copyPreinstalledExtensions") {
     outputDirectory.set(preinstalledExtensionsGeneratedAssetsDir)
     from(preinstalledExtensionsDir) {
@@ -410,6 +432,10 @@ androidComponents {
         )
         variant.sources.assets?.addGeneratedSourceDirectory(
             copyPreinstalledExtensions,
+            SyncGeneratedSourceDirectory::outputDirectory,
+        )
+        variant.sources.assets?.addGeneratedSourceDirectory(
+            copyGpuHelper,
             SyncGeneratedSourceDirectory::outputDirectory,
         )
         variant.sources.res?.addGeneratedSourceDirectory(

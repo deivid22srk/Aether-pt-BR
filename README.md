@@ -174,7 +174,19 @@ Este fork (`deivid22srk/Aether-pt-BR`, branch `pt-br-adaptacao`) adapta o
      `mesa-vulkan-icd-freedreno-dri3` (repositórios tur/x11) e usar
      `TU_DEBUG=startkgsl`/`VK_ICD_FILENAMES` com `vulkaninfo`.
 
-5. **CI do APK** (`ci: adiciona workflow de build do APK`)
+5. **GPU pelo driver do sistema (proprietário)** (`feat: usa GPU do sistema via helper Vulkan`)
+   - Além do Turnip, o app traz o helper nativo `aether-gpu-helper`
+     (`app/src/main/cpp/gpu_helper.cpp`, NDK/CMake) que usa o **Vulkan do
+     sistema** (`libvulkan.so` → driver proprietário, ex.: Adreno) no processo
+     Android/bionic — bibliotecas bionic não carregam em processos musl do
+     Alpine, por isso o helper roda fora do rootfs e o Alpine apenas o executa.
+   - O proot monta `/system`, `/vendor` e o diretório do helper em
+     `/opt/aether-gpu-helper`; dentro do Alpine, `aether-gpu-system probe`
+     enumera o device real e `aether-gpu-system render <saida.ppm>` renderiza
+     offscreen na GPU, copia de volta e grava a imagem (com checksum).
+   - `aether-gpu-info` mostra os dois caminhos: Turnip/KGSL e driver do sistema.
+
+6. **CI do APK** (`ci: adiciona workflow de build do APK`)
    - `.github/workflows/build-apk.yml`: manual (`workflow_dispatch`) e em push
      para `main`/`pt-br-adaptacao`; JDK 17, Android SDK, cache Gradle/Node,
      `./gradlew :app:assembleDebug :app:assembleRelease` (release com assinatura

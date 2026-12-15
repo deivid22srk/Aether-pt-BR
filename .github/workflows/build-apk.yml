@@ -49,10 +49,10 @@ jobs:
           cache-provider: enhanced
           cache-read-only: false
 
-      - name: Set up Android SDK
+      - name: Set up Android SDK (com NDK/CMake para o helper de GPU do sistema)
         uses: android-actions/setup-android@v4
         with:
-          packages: platform-tools
+          packages: platform-tools ndk;28.2.13676358 cmake;3.22.1
 
       - name: Make Gradle executable
         run: chmod +x ./gradlew

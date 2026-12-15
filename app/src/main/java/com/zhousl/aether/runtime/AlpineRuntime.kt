@@ -97,6 +97,7 @@ class AlpineRuntime(
     private val hostBinDir = File(runtimeRoot, "bin")
     private val hostLibDir = File(runtimeRoot, "lib")
     private val hostTmpDir = File(runtimeRoot, "tmp")
+    private val gpuHelperHostDir = File(appContext.filesDir, "gpu-helper")
     private val loaderDir = File(runtimeRoot, "libexec/proot")
     private val loaderFile = File(loaderDir, "loader")
     private val prootFile = File(hostBinDir, "proot")
@@ -699,6 +700,7 @@ class AlpineRuntime(
      * continuam funcionando com Mesa/llvmpipe como antes.
      */
     private suspend fun ensureTurnipOverlay(onOutput: ((String) -> Unit)?) {
+        ensureGpuHelperAsset()
         if (turnipInstallAttempted) return
         turnipInstallAttempted = true
         if (!AlpineGpu.hostHasKgslDevice() || AlpineGpu.isTurnipInstalled(rootfsDir)) return
@@ -710,6 +712,43 @@ class AlpineRuntime(
                 onOutput = onOutput,
             )
         }
+    }
+
+    /**
+     * Driver do sistema (proprietário): extrai o helper bionic dos assets do
+     * APK e declara os binds proot que permitem ao Alpine executá-lo com as
+     * libs do sistema (/system, /vendor). Ver AlpineGpu e gpu_helper.cpp.
+     */
+    private fun ensureGpuHelperAsset() {
+        runCatching {
+            val destination = File(gpuHelperHostDir, "aether-gpu-helper")
+            val expectedSize = runCatching {
+                appContext.assets.openFd("gpu-helper/aether-gpu-helper").use { it.length }
+            }.getOrNull()
+            if (destination.isFile && (expectedSize == null || destination.length() == expectedSize)) {
+                destination.setExecutable(true, false)
+                return
+            }
+            gpuHelperHostDir.mkdirs()
+            appContext.assets.open("gpu-helper/aether-gpu-helper").use { input ->
+                destination.outputStream().use { output -> input.copyTo(output) }
+            }
+            destination.setExecutable(true, false)
+        }
+    }
+
+    private fun gpuBindArgs(): List<String> {
+        val helper = File(gpuHelperHostDir, "aether-gpu-helper")
+        if (!helper.isFile) return emptyList()
+        // Pontos de montagem dentro do rootfs (persistentes; o bind os cobre).
+        File(rootfsDir, "system").mkdirs()
+        File(rootfsDir, "vendor").mkdirs()
+        File(rootfsDir, "opt/aether-gpu-helper").mkdirs()
+        return listOf(
+            "-b", "/system:/system",
+            "-b", "/vendor:/vendor",
+            "-b", "${gpuHelperHostDir.absolutePath}:/opt/aether-gpu-helper",
+        )
     }
 
     private fun streamProcessOutput(
@@ -765,6 +804,7 @@ class AlpineRuntime(
             "/proc",
             "-b",
             "/sys",
+        ) + gpuBindArgs() + listOf(
             "-w",
             workingDirectory,
             "/bin/sh",
@@ -802,6 +842,7 @@ class AlpineRuntime(
             "/proc",
             "-b",
             "/sys",
+        ) + gpuBindArgs() + listOf(
             "-w",
             homeDirectory,
             "/bin/sh",

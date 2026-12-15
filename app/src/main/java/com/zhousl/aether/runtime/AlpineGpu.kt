@@ -89,6 +89,12 @@ object AlpineGpu {
           echo "turnip: overlay NAO instalado"
         fi
         echo "TU_DEBUG=${'$'}{TU_DEBUG:-} VK_ICD_FILENAMES=${'$'}{VK_ICD_FILENAMES:-}"
+        echo "--- driver do sistema (aether-gpu-system probe) ---"
+        if [ -x /opt/aether-gpu-helper/aether-gpu-helper ]; then
+          /opt/aether-gpu-helper/aether-gpu-helper probe || true
+        else
+          echo "helper do sistema nao disponivel (/opt/aether-gpu-helper)"
+        fi
         if command -v vulkaninfo >/dev/null 2>&1; then
           vulkaninfo --summary 2>/dev/null | grep -E "deviceName|deviceType|driverID|driverName|driverInfo|apiVersion" || vulkaninfo --summary 2>&1 | head -40
         else
@@ -96,6 +102,18 @@ object AlpineGpu {
         fi
         AETHER_GPU_EOF
         chmod +x /usr/local/bin/aether-gpu-info
+        cat > /usr/local/bin/aether-gpu-system <<'AETHER_GPU_EOF'
+        #!/bin/sh
+        # GPU pelo DRIVER DO SISTEMA (proprietario, ex.: Adreno via
+        # /vendor/lib64/hw/vulkan.adreno.so): executa o helper bionic do app,
+        # montado em /opt/aether-gpu-helper pelo proot (com /system e /vendor).
+        if [ -x /opt/aether-gpu-helper/aether-gpu-helper ]; then
+          exec /opt/aether-gpu-helper/aether-gpu-helper "${'$'}@"
+        fi
+        echo "aether-gpu-system: helper do sistema nao encontrado em /opt/aether-gpu-helper" >&2
+        exit 127
+        AETHER_GPU_EOF
+        chmod +x /usr/local/bin/aether-gpu-system
         ls -l /opt/aether-turnip/usr/lib/libvulkan_freedreno.so 2>/dev/null || echo "turnip lib nao encontrada apos instalacao"
     """.trimIndent()
 
