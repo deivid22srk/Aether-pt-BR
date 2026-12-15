@@ -413,7 +413,7 @@ val copyGpuHelper = tasks.register<SyncGeneratedSourceDirectory>("copyGpuHelper"
         include("intermediates/cxx/RelWithDebInfo/**/obj/arm64-v8a/aether-gpu-helper")
     }) {
         into("gpu-helper")
-        eachFile { path = "aether-gpu-helper" }
+        eachFile { path = "gpu-helper/aether-gpu-helper" }
     }
     includeEmptyDirs = false
     duplicatesStrategy = DuplicatesStrategy.INCLUDE

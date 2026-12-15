@@ -768,6 +768,11 @@ class AlpineRuntime(
         val direct = "gpu-helper/aether-gpu-helper"
         val directEntries = runCatching { appContext.assets.list("gpu-helper")?.toList() }.getOrNull()
         if (directEntries != null && directEntries.contains("aether-gpu-helper")) return direct
+        // Candidatos diretos alternativos (empacotamentos intermediários).
+        val rootEntries = runCatching { appContext.assets.list("")?.toList() }.getOrNull()
+        if (rootEntries != null && rootEntries.contains("aether-gpu-helper")) {
+            return "aether-gpu-helper"
+        }
         fun search(dir: String, depth: Int): String? {
             if (depth > 6) return null
             val entries = runCatching { appContext.assets.list(dir)?.toList() }.getOrNull() ?: return null
