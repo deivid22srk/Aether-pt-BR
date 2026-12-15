@@ -89,6 +89,8 @@ bool Init(Context& ctx) {
     }
     if (ctx.physical == VK_NULL_HANDLE) {
         std::fprintf(stderr, "nenhum device Vulkan não-CPU (driver do sistema ausente?)\n");
+        std::printf("warning=no_non_cpu_vulkan_device_found\n");
+        std::printf("hint=system loader enumerated only CPU/software devices; check /vendor ICD visibility\n");
         vkDestroyInstance(ctx.instance, nullptr);
         return false;
     }
@@ -263,6 +265,7 @@ int main(int argc, char** argv) {
         std::printf("status=error\n");
         return 3;
     }
+    std::printf("driver=system\n");
     std::printf("selected=%s|%s\n", ctx.props.deviceName, DeviceTypeName(ctx.props.deviceType));
     if (std::strcmp(mode, "render") == 0) {
         const char* out = argc > 2 ? argv[2] : "/tmp/aether-gpu-render.ppm";

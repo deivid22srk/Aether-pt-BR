@@ -45,6 +45,16 @@ internal fun buildPiAgentInstructions(
             "Zink with GALLIUM_DRIVER=zink), which works on the virtual display without DRI3. With --keep the app stays " +
             "open and is visible live in Aether's Chrome/noVNC screen when that session is running."
     )
+    append(
+        "\n\nGPU DRIVERS — DEFINITIONS MATTER: (1) 'System driver' means ONLY the proprietary Android Vulkan driver reached " +
+            "by running `aether-gpu-system probe` (bionic helper using /system libvulkan + /vendor ICD, e.g. Adreno). " +
+            "Alpine's own `vulkaninfo` (musl loader) only enumerates Mesa ICDs inside the rootfs — llvmpipe there is Mesa " +
+            "software rendering and must NEVER be reported as the system driver. (2) Turnip (Mesa freedreno/KGSL, " +
+            "TU_DEBUG=startkgsl) is the other real-GPU path. To compare drivers or claim which one a workload used, actually " +
+            "run `aether-gpu-system probe` and quote its `selected=` line (must be a non-CPU device such as Adreno), and run " +
+            "`vulkaninfo --summary` with the Turnip env for Turnip. If aether-gpu-system fails, report its exact error/exit " +
+            "code instead of substituting Alpine vulkaninfo results."
+    )
     if (agentModeEnabled) {
         append(
             "\n\nPhone Use is enabled for this chat. Use agent_display to operate Android via Accessibility. " +

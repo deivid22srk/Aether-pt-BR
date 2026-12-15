@@ -93,8 +93,10 @@ object AlpineGpu {
         fi
         echo "TU_DEBUG=${'$'}{TU_DEBUG:-} VK_ICD_FILENAMES=${'$'}{VK_ICD_FILENAMES:-}"
         echo "--- driver do sistema (aether-gpu-system probe) ---"
-        if [ -x /opt/aether-gpu-helper/aether-gpu-helper ]; then
-          /opt/aether-gpu-helper/aether-gpu-helper probe || true
+        if [ -x /usr/local/bin/aether-gpu-system ]; then
+          /usr/local/bin/aether-gpu-system probe || true
+        elif [ -x /opt/aether-gpu-helper/aether-gpu-helper ]; then
+          env -u VK_ICD_FILENAMES -u TU_DEBUG -u LD_LIBRARY_PATH /opt/aether-gpu-helper/aether-gpu-helper probe || true
         else
           echo "helper do sistema nao disponivel (/opt/aether-gpu-helper)"
         fi
@@ -110,10 +112,21 @@ object AlpineGpu {
         # GPU pelo DRIVER DO SISTEMA (proprietario, ex.: Adreno via
         # /vendor/lib64/hw/vulkan.adreno.so): executa o helper bionic do app,
         # montado em /opt/aether-gpu-helper pelo proot (com /system e /vendor).
-        if [ -x /opt/aether-gpu-helper/aether-gpu-helper ]; then
-          exec /opt/aether-gpu-helper/aether-gpu-helper "${'$'}@"
+        #
+        # CRITICO: limpar o ambiente do guest antes de exec(bionic):
+        # - VK_ICD_FILENAMES do Turnip (musl) faria o loader do sistema tentar
+        #   carregar o ICD errado (ou nenhum) e o device viraria llvmpipe/nenhum;
+        # - LD_LIBRARY_PATH do guest (libs musl) envenena o linker bionic;
+        # - TU_DEBUG e especifico do Mesa/freedreno.
+        unset VK_ICD_FILENAMES TU_DEBUG LD_LIBRARY_PATH
+        BIN=/opt/aether-gpu-helper/aether-gpu-helper
+        if [ -x "${'$'}BIN" ]; then
+          if [ -x /system/bin/linker64 ]; then
+            exec /system/bin/linker64 "${'$'}BIN" "${'$'}@"
+          fi
+          exec "${'$'}BIN" "${'$'}@"
         fi
-        echo "aether-gpu-system: helper do sistema nao encontrado em /opt/aether-gpu-helper" >&2
+        echo "aether-gpu-system: helper do sistema nao encontrado em /opt/aether-gpu-helper (bind do proot ausente?)" >&2
         exit 127
         AETHER_GPU_EOF
         chmod +x /usr/local/bin/aether-gpu-system
