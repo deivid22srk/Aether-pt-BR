@@ -1142,4 +1142,5 @@
     <string name="common_ok">OK</string>
     <string name="file_preview_unavailable">Pré-visualização indisponível para este formato.</string>
     <string name="hosted_app_bridge_missing">Este Android WebView não tem a ponte de app com verificação de origem necessária. Atualize o Android System WebView; nenhum fallback inseguro via interface JavaScript foi ativado.</string>
+    <string name="settings_gpu_vulkan_environment">GPU / Vulkan (Turnip/KGSL)</string>
 </resources>

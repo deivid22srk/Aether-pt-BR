@@ -1420,7 +1420,7 @@ private fun SettingsHub(
                     )
                     CardDivider()
                     SettingsNavRow(
-                        icon = Icons.Rounded.FolderOpen,
+                        icon = Icons.Rounded.Folder,
                         title = stringResource(R.string.mdg_games_title),
                         subtitle = stringResource(R.string.mdg_folder_path),
                         onClick = onOpenMdgGames,
@@ -6405,6 +6405,15 @@ private fun AlpineSettingsPage(
                     installProgress = installProgress["chrome"],
                     enabled = setupState.isReady,
                     onInstall = { onInstallPackageProfile("chrome") },
+                )
+                CardDivider()
+                AlpineProfileRow(
+                    title = stringResource(R.string.settings_gpu_vulkan_environment),
+                    subtitle = "mesa, Turnip/KGSL, vulkan-tools",
+                    profileState = packageProfiles["gpu"],
+                    installProgress = installProgress["gpu"],
+                    enabled = setupState.isReady,
+                    onInstall = { onInstallPackageProfile("gpu") },
                 )
             }
         }

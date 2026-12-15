@@ -158,11 +158,11 @@ private fun AetherImageErrorPlaceholder(modifier: Modifier) {
 
 /** Decodes a raw Base64 string or a `data:image/...;base64,` URI. Returns null otherwise. */
 @Composable
-private fun rememberDecodedBase64(value: String, forceDecode: Boolean = false): ByteArray? {
+private fun rememberDecodedBase64(rawValue: String, forceDecode: Boolean = false): ByteArray? {
     val payload = when {
-        value.startsWith("data:image/") && value.contains(";base64,") ->
-            value.substringAfter(";base64,")
-        forceDecode && value.isNotBlank() -> value
+        rawValue.startsWith("data:image/") && rawValue.contains(";base64,") ->
+            rawValue.substringAfter(";base64,")
+        forceDecode && rawValue.isNotBlank() -> rawValue
         else -> return null
     }
     // State keyed by payload so recompositions don't re-decode needlessly.

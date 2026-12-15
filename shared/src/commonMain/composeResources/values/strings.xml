@@ -1163,4 +1163,5 @@
     <string name="common_ok">OK</string>
     <string name="file_preview_unavailable">Preview unavailable for this format.</string>
     <string name="hosted_app_bridge_missing">This Android WebView lacks the required origin-checked app bridge. Update Android System WebView; no insecure JavaScript-interface fallback was enabled.</string>
+    <string name="settings_gpu_vulkan_environment">GPU / Vulkan (Turnip/KGSL)</string>
 </resources>

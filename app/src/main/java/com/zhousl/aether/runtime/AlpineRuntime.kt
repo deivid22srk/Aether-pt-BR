@@ -111,6 +111,9 @@ class AlpineRuntime(
     @Volatile
     private var environmentVariables: List<AlpineEnvironmentVariable> = emptyList()
 
+    @Volatile
+    private var turnipInstallAttempted: Boolean = false
+
     override val id: LocalRuntimeId = LocalRuntimeId.Alpine
     override val displayName: String = "Alpine"
     override val homeDirectory: String = "/root"
@@ -636,6 +639,7 @@ class AlpineRuntime(
         if (!setup.isReady) return@withContext setupError(command, normalizedWorkingDirectory, setup)
         ensureWorkspace()
         ensureGuestNetworkConfig()
+        ensureTurnipOverlay(onOutput)
         val startedAtMillis = System.currentTimeMillis()
         val stdoutFile = File.createTempFile("aether-alpine-stdout", ".log", runtimeRoot)
         val stderrFile = File.createTempFile("aether-alpine-stderr", ".log", runtimeRoot)
@@ -686,6 +690,26 @@ class AlpineRuntime(
             put("err", if (finished) -1 else -2)
             put("errmsg", if (finished) "" else "Timed out waiting for Alpine to reply.")
         }.toString()
+    }
+
+    /**
+     * Instala uma única vez (por processo do app) o overlay Turnip/KGSL no
+     * rootfs quando o dispositivo expõe `/dev/kgsl-3d0`. Sem KGSL ou sem rede
+     * a tentativa apenas não deixa o driver instalado; os comandos seguintes
+     * continuam funcionando com Mesa/llvmpipe como antes.
+     */
+    private suspend fun ensureTurnipOverlay(onOutput: ((String) -> Unit)?) {
+        if (turnipInstallAttempted) return
+        turnipInstallAttempted = true
+        if (!AlpineGpu.hostHasKgslDevice() || AlpineGpu.isTurnipInstalled(rootfsDir)) return
+        runCatching {
+            executeCommand(
+                command = AlpineGpu.installCommand(),
+                workingDirectory = homeDirectory,
+                awaitTimeoutMillis = 180_000L,
+                onOutput = onOutput,
+            )
+        }
     }
 
     private fun streamProcessOutput(
@@ -810,6 +834,15 @@ class AlpineRuntime(
         }.toMutableMap().also { environment ->
         environmentVariables.forEach { variable ->
             environment[variable.name] = variable.value
+        }
+        // GPU real: Turnip (overlay KGSL) quando presente — ver AlpineGpu.
+        val gpuEnvironment = AlpineGpu.guestEnvironment(rootfsDir)
+        if (gpuEnvironment.isNotEmpty()) {
+            environment.putAll(gpuEnvironment)
+            val guestLibDir = AlpineGpu.GUEST_OVERLAY_DIR + "/usr/lib"
+            val existingLd = environment["LD_LIBRARY_PATH"].orEmpty()
+            environment["LD_LIBRARY_PATH"] =
+                if (existingLd.isBlank()) guestLibDir else "$guestLibDir:$existingLd"
         }
     }
 
@@ -1312,6 +1345,7 @@ class AlpineRuntime(
             "node" -> PiNodeRuntimeSetup.verificationCommand
             "git_search" -> "git --version && rg --version && fd --version"
             "ssh" -> "ssh -V"
+            "gpu" -> "vulkaninfo --version && test -f ${AlpineGpu.GUEST_TURNIP_LIB} && command -v aether-gpu-info"
             "chrome" ->
                 "(chromium-browser --version || chromium --version) && " +
                     "command -v Xvnc && command -v openbox && " +
@@ -1458,6 +1492,7 @@ class AlpineRuntime(
             "node" to listOf("nodejs", "npm"),
             "git_search" to listOf("git", "ripgrep", "fd"),
             "ssh" to listOf("openssh-client"),
+            "gpu" to listOf("vulkan-loader", "vulkan-tools", "mesa", "mesa-vulkan-freedreno"),
             "chrome" to listOf(
                 "chromium",
                 "font-noto",

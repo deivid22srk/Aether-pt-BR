@@ -160,7 +160,21 @@ Este fork (`deivid22srk/Aether-pt-BR`, branch `pt-br-adaptacao`) adapta o
    - A tela da pasta MDG exibe miniaturas das imagens encontradas; o Markdown de
      respostas da IA já renderizava imagens (`MarkdownRenderer`) e continua assim.
 
-4. **CI do APK** (`ci: adiciona workflow de build do APK`)
+4. **GPU real no Alpine (Turnip/KGSL)** (`feat: usa GPU real (Turnip/KGSL) no Alpine`)
+   - O proot já monta `/dev` do host, mas o Mesa stock do Alpine só enumera
+     Vulkan via DRM e não enxerga a Adreno (KGSL), caindo no llvmpipe.
+   - `AlpineGpu` instala no rootfs o overlay **Turnip para contêineres Android**
+     (build lfdevs para Alpine arm64, com backend KGSL) em `/opt/aether-turnip`,
+     reescreve o ICD e configura o ambiente: `TU_DEBUG=startkgsl`,
+     `VK_ICD_FILENAMES=.../freedreno_icd.aarch64.json` e `LD_LIBRARY_PATH`.
+   - A instalação é preguiçosa (primeiro comando, apenas se `/dev/kgsl-3d0`
+     existir) e há um perfil instalável **GPU/Vulkan** em Configurações →
+     Ambiente Alpine, além do comando `aether-gpu-info` dentro do Alpine.
+   - No **Termux** (bionic), o caminho equivalente é instalar
+     `mesa-vulkan-icd-freedreno-dri3` (repositórios tur/x11) e usar
+     `TU_DEBUG=startkgsl`/`VK_ICD_FILENAMES` com `vulkaninfo`.
+
+5. **CI do APK** (`ci: adiciona workflow de build do APK`)
    - `.github/workflows/build-apk.yml`: manual (`workflow_dispatch`) e em push
      para `main`/`pt-br-adaptacao`; JDK 17, Android SDK, cache Gradle/Node,
      `./gradlew :app:assembleDebug` e upload do APK como artefato.
