@@ -408,7 +408,7 @@ val copyGpuHelper = tasks.register<SyncGeneratedSourceDirectory>("copyGpuHelper"
     dependsOn(tasks.withType<ExternalNativeBuildTask>())
     outputDirectory.set(layout.buildDirectory.dir("generated/assets/gpuHelper"))
     from(layout.buildDirectory.asFileTree.matching {
-        include("**/aether-gpu-helper")
+        include("intermediates/cxx/**/aether-gpu-helper")
     }) {
         into("gpu-helper")
     }
