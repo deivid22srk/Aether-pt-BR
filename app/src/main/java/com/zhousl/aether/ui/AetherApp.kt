@@ -1316,6 +1316,9 @@ private fun AetherAppContent(
                     onOpenWebsite = { openExternalUrl(context, AetherWebsiteUrl) },
                     onOpenGitHub = { openExternalUrl(context, AetherGitHubUrl) },
                     onOpenPrivacyPolicy = { openExternalUrl(context, AetherPrivacyPolicyUrl) },
+                    onOpenMdgGames = {
+                        context.startActivity(android.content.Intent(context, com.zhousl.aether.MdgGamesActivity::class.java))
+                    },
                     onCheckForUpdates = viewModel::checkForUpdates,
                     onForceUpdateCheckForTesting = viewModel::forceUpdateCheckForTesting,
                     onSetDeveloperTermuxReadyOverride = viewModel::setDeveloperTermuxReadyOverride,

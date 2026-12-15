@@ -549,6 +549,7 @@ fun SettingsScreen(
     onOpenWebsite: () -> Unit,
     onOpenGitHub: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
+    onOpenMdgGames: () -> Unit = {},
     onCheckForUpdates: () -> Unit,
     onForceUpdateCheckForTesting: () -> Unit,
     onSetDeveloperTermuxReadyOverride: (Boolean) -> Unit,
@@ -770,6 +771,7 @@ fun SettingsScreen(
                 scheduledTaskCount = scheduledTasks.size,
                 statisticsSummary = buildSettingsStatisticsSummary(usageStatisticsSnapshots),
                 onReplayOnboarding = ::persistAndReplayOnboarding,
+                onOpenMdgGames = onOpenMdgGames,
                 onNavigate = { page ->
                     currentPage = page.name
                 },
@@ -1367,6 +1369,7 @@ private fun SettingsHub(
     scheduledTaskCount: Int,
     statisticsSummary: String,
     onReplayOnboarding: () -> Unit,
+    onOpenMdgGames: () -> Unit = {},
     onNavigate: (SettingsPage) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -1414,6 +1417,13 @@ private fun SettingsHub(
                         title = stringResource(R.string.settings_general),
                         subtitle = generalSettingsSummary.ifBlank { stringResource(R.string.settings_general_hint) },
                         onClick = { onNavigate(SettingsPage.General) },
+                    )
+                    CardDivider()
+                    SettingsNavRow(
+                        icon = Icons.Rounded.FolderOpen,
+                        title = stringResource(R.string.mdg_games_title),
+                        subtitle = stringResource(R.string.mdg_folder_path),
+                        onClick = onOpenMdgGames,
                     )
                 }
 

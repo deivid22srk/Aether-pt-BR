@@ -272,6 +272,9 @@ dependencies {
     implementation(libs.shizuku.provider)
     implementation(libs.posthog.android)
     implementation(libs.sora.editor)
+    // Coil: carregamento/cache de imagens (arquivos locais, URIs remotas e Base64).
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
