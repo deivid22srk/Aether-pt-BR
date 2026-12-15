@@ -736,21 +736,49 @@ class AlpineRuntime(
      * libs do sistema (/system, /vendor). Ver AlpineGpu e gpu_helper.cpp.
      */
     private fun ensureGpuHelperAsset() {
-        runCatching {
+        val result = runCatching {
             val destination = File(gpuHelperHostDir, "aether-gpu-helper")
+            val assetPath = findGpuHelperAssetPath()
+                ?: error("asset gpu-helper nao encontrado no APK")
             val expectedSize = runCatching {
-                appContext.assets.openFd("gpu-helper/aether-gpu-helper").use { it.length }
+                appContext.assets.openFd(assetPath).use { it.length }
             }.getOrNull()
             if (destination.isFile && (expectedSize == null || destination.length() == expectedSize)) {
                 destination.setExecutable(true, false)
-                return
+                return@runCatching
             }
             gpuHelperHostDir.mkdirs()
-            appContext.assets.open("gpu-helper/aether-gpu-helper").use { input ->
+            appContext.assets.open(assetPath).use { input ->
                 destination.outputStream().use { output -> input.copyTo(output) }
             }
             destination.setExecutable(true, false)
         }
+        result.onFailure { error ->
+            diagnosticLogger.event(
+                category = "alpine_gpu",
+                event = "gpu_helper_extract_failed",
+                level = "warn",
+                details = mapOf("error" to (error.message ?: error.javaClass.simpleName)),
+            )
+        }
+    }
+
+    /** Localiza o helper nos assets (caminho plano atual ou legado aninhado). */
+    private fun findGpuHelperAssetPath(): String? {
+        val direct = "gpu-helper/aether-gpu-helper"
+        val directEntries = runCatching { appContext.assets.list("gpu-helper")?.toList() }.getOrNull()
+        if (directEntries != null && directEntries.contains("aether-gpu-helper")) return direct
+        fun search(dir: String, depth: Int): String? {
+            if (depth > 6) return null
+            val entries = runCatching { appContext.assets.list(dir)?.toList() }.getOrNull() ?: return null
+            for (entry in entries) {
+                val child = "$dir/$entry"
+                if (entry == "aether-gpu-helper") return child
+                search(child, depth + 1)?.let { return it }
+            }
+            return null
+        }
+        return search("gpu-helper", 0)
     }
 
     private fun gpuBindArgs(): List<String> {

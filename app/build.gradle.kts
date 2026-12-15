@@ -408,9 +408,12 @@ val copyGpuHelper = tasks.register<SyncGeneratedSourceDirectory>("copyGpuHelper"
     dependsOn(tasks.withType<ExternalNativeBuildTask>())
     outputDirectory.set(layout.buildDirectory.dir("generated/assets/gpuHelper"))
     from(layout.buildDirectory.asFileTree.matching {
-        include("intermediates/cxx/**/aether-gpu-helper")
+        // Apenas o binário otimizado (RelWithDebInfo = buildType release do
+        // CMake), achatado para assets/gpu-helper/aether-gpu-helper.
+        include("intermediates/cxx/RelWithDebInfo/**/obj/arm64-v8a/aether-gpu-helper")
     }) {
         into("gpu-helper")
+        rename { "aether-gpu-helper" }
     }
     includeEmptyDirs = false
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
